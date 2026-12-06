@@ -46,3 +46,17 @@ next-env.d.ts
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# supabase cli local state
+supabase/.temp/
+supabase/.branches/
+
+# claude code personal settings
+.claude/settings.local.json
+
+# editors
+.vscode/
+.idea/
+
+# logs
+*.log
