@@ -88,6 +88,11 @@ Help a user plan, shop for, cook, and track meals within a weekly grocery budget
 - `.github/workflows/ci.yml` runs typecheck, lint, and unit tests on every pull request and on pushes to `main`.
 - Not yet in CI (planned per docs/Architecture.md §14.2): E2E, dependency audit, secret scan.
 
+## Wednesday (follow-ups from Monday review)
+- Narrow the try/catch in `src/lib/supabase/server.ts` `setAll` so it only ignores the read-only-cookies error from Server Components; rethrow everything else.
+- Fail loudly on missing Supabase env vars (at startup/build, not only when a client is first created).
+- Pin the `@supabase/ssr` version (it is 0.x; currently `^0.12.7`).
+
 ## Open questions (resolve before the related work)
 - Community scope: PRD §6.7 puts sharing/community in MVP; Design.md §15 says community UI is out of MVP.
 - Budget status formula in Architecture §10.2 is inconsistent (`near_budget` is unreachable). Proposed: within ≤ 90%, near > 90% and ≤ 100%, over > 100%, plus "price estimate unavailable".
