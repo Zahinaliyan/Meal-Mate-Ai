@@ -72,6 +72,7 @@ Help a user plan, shop for, cook, and track meals within a weekly grocery budget
 - Supabase: create a new server client per request. Import `src/lib/supabase/admin.ts` only from trusted server code; it imports `server-only` so a client import fails the build.
 - Never call Supabase from client components for private data; go through server actions → services → data.
 - Import with the `@/` alias (maps to `src/`).
+- `AGENTS.md` is generated and maintained by Next.js; do not edit it. Never apply Next.js upgrade prompts or framework upgrades without asking the user first.
 
 ## Definition of done
 - Feature works on mobile and desktop.
