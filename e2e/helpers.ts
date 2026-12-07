@@ -75,18 +75,25 @@ export async function signIn(page: Page, email: string, password: string) {
 
 /** Answers only the required onboarding questions, skipping the optional ones. */
 export async function completeRequiredOnboarding(page: Page) {
+  // Wait for each step's URL so a click never lands on the previous page.
+  const skipTo = async (next: string) => {
+    await page.getByRole("link", { name: "Skip this question" }).click();
+    await expect(page).toHaveURL(new RegExp(`/onboarding/${next}$`));
+  };
   await page.goto("/onboarding/household");
   await page.getByLabel("2 people").check();
   await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page).toHaveURL(/\/onboarding\/meals$/);
   await page.getByLabel("Dinner").check();
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("link", { name: "Skip this question" }).click(); // diet
-  await page.getByRole("link", { name: "Skip this question" }).click(); // allergies
+  await expect(page).toHaveURL(/\/onboarding\/diet$/);
+  await skipTo("allergies");
+  await skipTo("skill");
   await page.getByLabel(/^Beginner/).check();
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("link", { name: "Skip this question" }).click(); // budget
-  await page.getByRole("link", { name: "Skip this question" }).click(); // cuisines
-  await expect(page).toHaveURL(/\/onboarding\/done$/);
+  await expect(page).toHaveURL(/\/onboarding\/budget$/);
+  await skipTo("cuisines");
+  await skipTo("done");
   await page.getByRole("button", { name: "Go to my dashboard" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
 }

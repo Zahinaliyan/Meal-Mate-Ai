@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState } from "react";
 
 import { FormError, TextField } from "@/components/forms/fields";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { useFormValidation } from "@/components/forms/use-form-validation";
+import { ButtonLink } from "@/components/ui/button";
 import { ROUTES } from "@/lib/auth/routes";
 import { DELETE_CONFIRMATION_WORD, deleteAccountSchema } from "@/lib/validation/account";
 import { pickFormFields } from "@/lib/validation/form";
@@ -30,9 +30,11 @@ export function DeleteAccountForm() {
         required
         errors={fieldErrors?.confirmation}
       />
-      <div className="flex items-center gap-4">
-        <SubmitButton pendingLabel="Deleting…">Permanently delete my account</SubmitButton>
-        <Link href={ROUTES.settings}>Cancel</Link>
+      <div className="flex flex-wrap items-center gap-4">
+        <SubmitButton pendingLabel="Deleting…" variant="danger">Permanently delete my account</SubmitButton>
+        <ButtonLink href={ROUTES.settings} variant="ghost">
+          Cancel
+        </ButtonLink>
       </div>
     </form>
   );

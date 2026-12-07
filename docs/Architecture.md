@@ -467,7 +467,7 @@ Public routes:
 
 - `/`
 - `/recipes` public discovery pages
-- `/r/[shareToken]` unlisted recipe links
+- `/r/[shareToken]` unlisted recipe links (Phase 2)
 - Public recipe detail pages
 
 ## 9. Database architecture
@@ -478,9 +478,9 @@ Public routes:
 users_profiles
   ├── recipes
   │     ├── recipe_ingredients
-  │     ├── recipe_shares
-  │     ├── recipe_likes
-  │     └── recipe_comments
+  │     ├── recipe_shares     (Phase 2)
+  │     ├── recipe_likes      (Phase 2)
+  │     └── recipe_comments   (Phase 2)
   ├── meal_plans
   │     ├── planned_meals
   │     └── shopping_list_items
@@ -509,6 +509,9 @@ unnecessary database work.
 | Private | Owner only | No | No |
 | Unlisted | Anyone with valid share token | No | Yes |
 | Public | Anyone | Yes | Yes |
+
+`recipes.visibility` is the single source of truth for who can view a recipe.
+Share tokens (`recipe_shares`) are Phase 2; until then, unlisted behaves as private.
 
 ## 10. Key algorithms
 
@@ -540,16 +543,28 @@ Group final items by grocery aisle
 ```text
 recipe_cost = sum(ingredient quantity * ingredient unit price)
 cost_per_serving = recipe_cost / recipe servings
-planned_total = sum(shopping-list item estimated price)
-remaining_budget = weekly_budget - planned_total
-budget_status =
-  within_budget if planned_total <= budget
-  near_budget if planned_total <= budget * 0.9
-  over_budget if planned_total > budget
+planned_total = sum(estimated price of shopping-list items that are not pantry items)
+remaining_budget = weekly_budget - planned_total          (may be negative)
+
+budget_status (checked in this order; amounts compared in whole cents):
+  no_budget          if weekly_budget is not set
+  price_unavailable  if the list has items and none has a price
+  on_track           if budget = 0 and planned_total = 0
+  over_budget        if budget = 0 and planned_total > 0
+  on_track           if planned_total <  80% of budget
+  near_budget        if planned_total <= budget   (80% to 100%, both ends included)
+  over_budget        if planned_total >  budget
+partial = true when some (not all) items have no price; the status uses the
+priced items and the UI says "Partial estimate".
 ```
 
+The previous formula checked `<= budget` before `<= budget * 0.9`, so
+`near_budget` could never be returned. The function is
+`calculateBudgetStatus` in `src/lib/budget/budget-status.ts` (pure, unit-tested).
+A budget status is a warning only; it never blocks saving or cooking a plan.
+
 If ingredient prices are unavailable, the calculation must return
-`price_estimate_unavailable`, not zero.
+`price_unavailable`, not zero.
 
 ### 10.3 Serving scaling
 

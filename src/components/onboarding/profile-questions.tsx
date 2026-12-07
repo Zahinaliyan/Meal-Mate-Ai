@@ -1,5 +1,6 @@
-import { ChoiceGroup } from "@/components/forms/choice-group";
-import { describedBy, FieldError, TextField } from "@/components/forms/fields";
+import { TextField } from "@/components/forms/fields";
+import { ChoiceGroup } from "@/components/ui/choice-group";
+import { Select } from "@/components/ui/input";
 import {
   ALLERGENS,
   COOKING_SKILLS,
@@ -45,7 +46,7 @@ export function ProfileQuestion({
 }) {
   const Heading = headingLevel === 1 ? "h1" : "h2";
   const title = (
-    <Heading className={headingLevel === 1 ? "text-2xl font-bold" : "text-xl font-bold"}>
+    <Heading className={headingLevel === 1 ? "text-h1" : "text-h2"}>
       {QUESTION_TITLES[step]}
     </Heading>
   );
@@ -92,6 +93,7 @@ export function ProfileQuestion({
         <div className="flex flex-col gap-4">
           <ChoiceGroup
             name="allergens"
+            columns={2}
             legend={title}
             hint="We use this to leave foods out of suggestions. It is not medical advice: always check ingredient labels."
             options={ALLERGENS}
@@ -124,9 +126,9 @@ export function ProfileQuestion({
       );
     case "budget":
       return (
-        <fieldset className="flex flex-col gap-4">
-          <legend>{title}</legend>
-          <p className="text-sm">Optional. Leave it empty if you do not want to track a budget.</p>
+        <fieldset className="flex min-w-0 flex-col gap-4">
+          <legend className="mb-1">{title}</legend>
+          <p className="text-muted">Optional. Leave it empty if you do not want to track a budget.</p>
           <TextField
             name="weeklyBudget"
             label="Weekly budget"
@@ -156,26 +158,14 @@ export function ProfileQuestion({
 }
 
 function CurrencySelect({ value, errors }: { value: string; errors?: string[] }) {
-  const hasError = Boolean(errors && errors.length > 0);
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor="currency">Currency</label>
-      <select
-        id="currency"
-        name="currency"
-        defaultValue={value}
-        aria-invalid={hasError || undefined}
-        aria-describedby={describedBy("currency", { error: hasError })}
-        className="border p-2"
-      >
-        <option value="">Choose a currency</option>
-        {CURRENCIES.map((currency) => (
-          <option key={currency.value} value={currency.value}>
-            {currency.label}
-          </option>
-        ))}
-      </select>
-      <FieldError name="currency" errors={errors} />
-    </div>
+    <Select name="currency" label="Currency" defaultValue={value} errors={errors}>
+      <option value="">Choose a currency</option>
+      {CURRENCIES.map((currency) => (
+        <option key={currency.value} value={currency.value}>
+          {currency.label}
+        </option>
+      ))}
+    </Select>
   );
 }

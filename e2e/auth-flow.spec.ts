@@ -62,14 +62,14 @@ test("sign up, verify email, onboard, sign out, sign in, delete account", async 
   await expect(page).toHaveURL(/\/onboarding\/done$/);
   await page.getByRole("button", { name: "Go to my dashboard" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /^Good (morning|afternoon|evening)$/ })).toBeVisible();
 
   // Finished users are sent away from onboarding.
   await page.goto("/onboarding/household");
   await expect(page).toHaveURL(/\/dashboard$/);
 
   // --- Settings show the saved answers and can edit them ---------------------
-  await page.getByRole("navigation", { name: "Account" }).getByRole("link", { name: "Settings" }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /^(Settings|Profile)$/ }).click();
   await expect(page.getByLabel("6 or more people")).toBeChecked();
   await expect(page.getByLabel("Vegetarian")).toBeChecked();
   await expect(page.getByLabel("Peanuts")).toBeChecked();

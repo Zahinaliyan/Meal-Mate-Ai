@@ -20,7 +20,7 @@ export default async function ResetPasswordPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Choose a new password</h1>
+      <h1 className="text-h1">Choose a new password</h1>
       {allowed ? (
         <ResetPasswordForm />
       ) : (

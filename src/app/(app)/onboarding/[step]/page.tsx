@@ -28,7 +28,7 @@ export default async function OnboardingStepPage({
     return (
       <>
         <OnboardingProgress current={total + 1} total={total} backHref={previousStepPath(ONBOARDING_DONE)} />
-        <h1 className="text-2xl font-bold">You&apos;re all set</h1>
+        <h1 className="text-h1">You&apos;re all set</h1>
         <p>
           Thanks! We saved your answers. You can change them any time in Settings.
         </p>

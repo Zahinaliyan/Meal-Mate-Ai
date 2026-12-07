@@ -43,6 +43,7 @@ Help a user plan, shop for, cook, and track meals within a weekly grocery budget
 ## Environment
 - Copy `.env.example` to `.env.local` and fill in values. `.env*` is git-ignored except `.env.example`.
 - Public: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+- Key names: Supabase now calls the anon key the **publishable** key and the service-role key the **secret** key. Our env names keep the old wording on purpose: `NEXT_PUBLIC_SUPABASE_ANON_KEY` = publishable, `SUPABASE_SERVICE_ROLE_KEY` = secret. Do not rename them.
 - Server-only secrets: `SUPABASE_SERVICE_ROLE_KEY`, `ANTHROPIC_API_KEY`. Never prefix with `NEXT_PUBLIC_`.
 - Read public vars only through `src/lib/env.ts` (literal `process.env.NAME` access so Next can inline them).
 
@@ -116,14 +117,25 @@ Help a user plan, shop for, cook, and track meals within a weekly grocery budget
 - `.github/workflows/ci.yml` runs on every pull request and on pushes to `main`: job `checks` (typecheck, lint, unit tests) and job `database` (local Supabase stack, `db:lint`, `db:test`, generated types up to date, integration tests, Playwright E2E).
 - Not yet in CI (planned per docs/Architecture.md §14.2): dependency audit, secret scan.
 
-## Thursday (notes from Wednesday)
-- Dashboard content, design tokens (docs/Design.md) and the shared component library. Restyle `src/components/forms/*` and the auth/onboarding pages; keep their labels, `aria-*` wiring and focus behavior.
-- Signed-in users get 404 on `/planner`, `/recipes/new`, `/shopping-list`, `/budget`, `/tracker`, `/assistant` until those pages exist.
-- With recipe/planner work: Zod rules the database does not enforce: a recipe needs at least one ingredient; a planned meal's date must be within its plan; `shopping_list_items.source_recipe_ids` may only contain recipes the user can read.
-- Week 6: app-level rate limiting for auth actions (Supabase sees the server's IP, not the user's), re-authentication before account deletion, make `next start` exit when env vars are missing (today it logs the error and keeps running).
+## Design system (Thursday)
+- Tokens: `@theme` in `src/app/globals.css` clears Tailwind's default colors, font sizes, radii and shadows. Use only token utilities: `bg-cream-50`, `text-forest-900`, `text-h1`…`text-caption`, `rounded-sm|card|section|pill`, `shadow-soft|lift`, `font-display`. Spacing steps 1, 2, 3, 4, 6, 8, 12, 16 only.
+- `tests/design-tokens.test.ts` fails on hex/rgb colors, arbitrary values (`text-[13px]`), Tailwind palette names and default font sizes in `src/app` and `src/components`, and re-checks WCAG contrast. To add a color, add it to `@theme` and Design.md together.
+- Text colors: status text uses `success-text`, `warning-text` or `danger`, never `success`/`warning`. Primary button = `terracotta-600` + white. Field borders `sage-600`.
+- Components: build from `src/components/ui` (Button/ButtonLink, Input/Select/Textarea, ChoiceGroup, Card, Badge/StatusPill, Progress, Alert, Modal, EmptyState, Skeleton/LoadingRegion). `src/components/forms/*` are thin wrappers kept for the auth/onboarding forms. Icons: lucide-react, `strokeWidth={1.5}`, `aria-hidden` when decorative.
+- Shell: `(main)` pages render inside `AppShell` (desktop rail, mobile `BottomTabBar`, skip link, `main#main-content`); onboarding uses `FocusedShell`. Nav items live in `src/lib/navigation.ts`. Do not link to `/dashboard` from onboarding: a prefetched redirect is reused after setup and loops.
+- Budget status: `calculateBudgetStatus` (`src/lib/budget/budget-status.ts`), in integer cents: under 80% on track, 80–100% near, over 100% over, plus `no_budget` and `price_unavailable`. Never blocks saving.
+- "Today": the browser's zone comes from the `mm_tz` cookie (`TimeZoneSync`), validated by `safeTimeZone`, UTC fallback.
+- Every new screen: `loading.tsx` / empty / `error.tsx` states and an axe check in `e2e/a11y.spec.ts`. E2E test data goes through `e2e/local-data.ts` (signed in as the test user, under RLS).
 
-## Open questions (resolve before the related work)
-- Community scope: PRD §6.7 puts sharing/community in MVP; Design.md §15 says community UI is out of MVP.
-- Budget status formula in Architecture §10.2 is inconsistent (`near_budget` is unreachable). Proposed: within ≤ 90%, near > 90% and ≤ 100%, over > 100%, plus "price estimate unavailable".
-- Data.md stores visibility on both `recipes` and `recipe_shares`; pick one source of truth. Name the AI request log table.
-- Supabase now calls keys "publishable" and "secret"; env names keep the anon/service-role wording.
+## Friday
+- Recipes: replace the `/recipes/new` placeholder (Coming soon); Zod rule: a recipe needs at least one ingredient. Recipes use `recipes.visibility` only (sharing is Phase 2).
+- Then planner: a planned meal's date must be within its plan; `shopping_list_items.source_recipe_ids` may only contain recipes the user can read.
+- Week 6 (unchanged): rate limiting for auth actions, re-authentication before account deletion, make `next start` exit when env vars are missing.
+
+## Decided (Thursday)
+- Community and recipe sharing are Phase 2 (PRD now matches Design.md §15).
+- Budget formula above (Architecture §10.2 rewritten).
+- `recipes.visibility` is the single source of truth; `recipe_shares` is Phase 2 (Data.md).
+
+## Open questions
+- Name the AI request log table (Data.md) before the AI work.
