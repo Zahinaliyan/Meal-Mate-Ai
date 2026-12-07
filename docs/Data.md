@@ -21,15 +21,17 @@ Implemented rules that apply to all 8 core tables:
 |---|---|---|
 | id | uuid | Matches Supabase `auth.users.id`; on delete cascade. Created by the `on_auth_user_created` trigger |
 | display_name | text | Public profile name |
-| household_size | int | Default 1; must be > 0 |
+| household_size | int | Null until onboarding (no default); 1–5, or 6 for "6 or more"; must be > 0 |
 | cooking_skill | text | beginner, intermediate, advanced |
 | weekly_budget | numeric(10,2) | Optional; must be >= 0 |
-| currency | text | Default USD; 3-letter uppercase code |
-| dietary_preferences | text[] | e.g. vegetarian, vegan |
-| allergies | text[] | e.g. peanuts, shellfish |
-| cuisines | text[] | e.g. Italian, Thai |
+| currency | text | Null until chosen (no default); 3-letter uppercase code; required when weekly_budget is set |
+| meal_types | text[] | Meals to plan: subset of breakfast, lunch, dinner, snack; empty until onboarding |
+| dietary_preferences | text[] | e.g. vegetarian, vegan; at most 30 items |
+| allergies | text[] | Known allergens (e.g. peanuts, shellfish) plus free-text foods to avoid; at most 30 items |
+| cuisines | text[] | e.g. italian, thai; at most 30 items |
 | equipment | text[] | e.g. oven, air fryer |
 | is_public_profile | boolean | Default false |
+| onboarding_completed_at | timestamptz | Set when onboarding finishes; null means onboarding is still to do |
 
 ## recipes
 | Column | Type | Notes |

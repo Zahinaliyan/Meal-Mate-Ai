@@ -6,6 +6,8 @@ import { cookies } from "next/headers";
 import { getSupabasePublicEnv } from "@/lib/env";
 import type { Database } from "@/types/database";
 
+import { isReadOnlyCookiesError } from "./cookie-errors";
+
 /**
  * Supabase client for Server Components, Server Actions and Route Handlers.
  * Reads and writes the user's session from cookies; queries run as that user
@@ -25,9 +27,13 @@ export async function createClient() {
           for (const { name, value, options } of cookiesToSet) {
             cookieStore.set(name, value, options);
           }
-        } catch {
-          // Called from a Server Component, where cookies are read-only.
-          // Safe to ignore once proxy.ts refreshes sessions (added with auth).
+        } catch (error) {
+          // Expected only in Server Components: src/proxy.ts already refreshed
+          // the session and wrote the cookies for this request. Anything else
+          // is a real failure and must surface.
+          if (!isReadOnlyCookiesError(error)) {
+            throw error;
+          }
         }
       },
     },

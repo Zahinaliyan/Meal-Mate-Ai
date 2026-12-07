@@ -1,7 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.PORT ?? 3000);
-const baseURL = `http://localhost:${PORT}`;
+// 127.0.0.1 (not localhost) matches the Supabase Site URL in supabase/config.jsonc,
+// so auth cookies and email links use the same host.
+const baseURL = `http://127.0.0.1:${PORT}`;
 
 export default defineConfig({
   testDir: "./e2e",
