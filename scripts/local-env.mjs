@@ -10,10 +10,15 @@ if (existsSync(target) && !process.argv.includes("--force")) {
   process.exit(1);
 }
 
-const out = execFileSync("npx", ["supabase", "status", "-o", "env"], { encoding: "utf8" });
+// On Windows `npx` is `npx.cmd`, which Node can only start through a shell.
+// The arguments are fixed strings, so the shell sees no user input.
+const out = execFileSync("npx", ["supabase", "status", "-o", "env"], {
+  encoding: "utf8",
+  shell: process.platform === "win32",
+});
 const vars = Object.fromEntries(
   out
-    .split("\n")
+    .split(/\r?\n/) // Windows prints CRLF line endings
     .map((line) => line.match(/^([A-Z_]+)="?([^"]*)"?$/))
     .filter(Boolean)
     .map((m) => [m[1], m[2]]),

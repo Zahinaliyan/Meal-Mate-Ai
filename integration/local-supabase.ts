@@ -6,9 +6,14 @@ import type { Database } from "@/types/database";
 
 /** Reads the LOCAL stack's URL and keys from `supabase status`. Refuses anything else. */
 export function readLocalSupabaseEnv() {
-  const output = execFileSync("npx", ["supabase", "status", "-o", "env"], { encoding: "utf8" });
+  // On Windows `npx` is `npx.cmd`, which Node can only start through a shell (fixed arguments only).
+  const output = execFileSync("npx", ["supabase", "status", "-o", "env"], {
+    encoding: "utf8",
+    shell: process.platform === "win32",
+  });
   const env: Record<string, string> = {};
-  for (const line of output.split("\n")) {
+  // Windows prints CRLF line endings.
+  for (const line of output.split(/\r?\n/)) {
     const match = line.match(/^([A-Z_]+)="?([^"]*)"?$/);
     if (match) env[match[1]!] = match[2]!;
   }
