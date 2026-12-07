@@ -143,14 +143,14 @@ isOneToOne: false
                   ]
                 },"recipes": {
                   Row: {
-                    "allergens": (string)[],"cook_minutes": number | null,"created_at": string,"description": string | null,"estimated_cost": number | null,"estimated_cost_per_serving": number | null,"id": string,"image_url": string | null,"instructions": NonNullable<Json>,"is_ai_generated": boolean | null,"nutrition": Json | null,"owner_id": string,"prep_minutes": number | null,"servings": number,"source_type": string,"source_url": string | null,"tags": (string)[],"title": string,"updated_at": string,"visibility": string
+                    "allergens": (string)[],"cook_minutes": number | null,"created_at": string,"description": string | null,"estimated_cost": number | null,"estimated_cost_per_serving": number | null,"id": string,"image_url": string | null,"instructions": NonNullable<Json>,"is_ai_generated": boolean | null,"meal_type": string | null,"nutrition": Json | null,"owner_id": string,"prep_minutes": number | null,"servings": number,"source_type": string,"source_url": string | null,"tags": (string)[],"title": string,"updated_at": string,"visibility": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "allergens"?: (string)[],"cook_minutes"?: number | null,"created_at"?: string,"description"?: string | null,"estimated_cost"?: number | null,"estimated_cost_per_serving"?: number | null,"id"?: string,"image_url"?: string | null,"instructions"?: NonNullable<Json>,"is_ai_generated"?: never,"nutrition"?: Json | null,"owner_id"?: string,"prep_minutes"?: number | null,"servings"?: number,"source_type"?: string,"source_url"?: string | null,"tags"?: (string)[],"title": string,"updated_at"?: string,"visibility"?: string
+                    "allergens"?: (string)[],"cook_minutes"?: number | null,"created_at"?: string,"description"?: string | null,"estimated_cost"?: number | null,"estimated_cost_per_serving"?: number | null,"id"?: string,"image_url"?: string | null,"instructions"?: NonNullable<Json>,"is_ai_generated"?: never,"meal_type"?: string | null,"nutrition"?: Json | null,"owner_id"?: string,"prep_minutes"?: number | null,"servings"?: number,"source_type"?: string,"source_url"?: string | null,"tags"?: (string)[],"title": string,"updated_at"?: string,"visibility"?: string
                   }
                   Update: {
-                    "allergens"?: (string)[],"cook_minutes"?: number | null,"created_at"?: string,"description"?: string | null,"estimated_cost"?: number | null,"estimated_cost_per_serving"?: number | null,"id"?: string,"image_url"?: string | null,"instructions"?: NonNullable<Json>,"is_ai_generated"?: never,"nutrition"?: Json | null,"owner_id"?: string,"prep_minutes"?: number | null,"servings"?: number,"source_type"?: string,"source_url"?: string | null,"tags"?: (string)[],"title"?: string,"updated_at"?: string,"visibility"?: string
+                    "allergens"?: (string)[],"cook_minutes"?: number | null,"created_at"?: string,"description"?: string | null,"estimated_cost"?: number | null,"estimated_cost_per_serving"?: number | null,"id"?: string,"image_url"?: string | null,"instructions"?: NonNullable<Json>,"is_ai_generated"?: never,"meal_type"?: string | null,"nutrition"?: Json | null,"owner_id"?: string,"prep_minutes"?: number | null,"servings"?: number,"source_type"?: string,"source_url"?: string | null,"tags"?: (string)[],"title"?: string,"updated_at"?: string,"visibility"?: string
                   }
                   Relationships: [
                     {
@@ -201,7 +201,9 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "save_recipe":
+{ Args: { "p_ingredients": Json,"p_recipe": Json,"p_recipe_id": string }; Returns: string
+                           }
           }
           Enums: {
             [_ in never]: never

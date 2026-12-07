@@ -12,6 +12,8 @@ export type ActionResult =
   | {
       ok: false;
       formError?: string;
+      /** A link that helps resolve formError (e.g. the plan already covering these days). */
+      formErrorLink?: { href: string; label: string };
       fieldErrors?: FieldErrors;
       values?: Record<string, string>;
     };

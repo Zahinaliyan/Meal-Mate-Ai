@@ -19,7 +19,7 @@ export type NavItem = {
 export const NAV_ITEMS: readonly NavItem[] = [
   { href: ROUTES.dashboard, label: "Dashboard", tabLabel: "Home", icon: "home", match: ROUTES.dashboard },
   { href: "/planner", label: "Planner", tabLabel: "Planner", icon: "planner", match: "/planner" },
-  { href: "/recipes/new", label: "Recipes", tabLabel: "Recipes", icon: "recipes", match: "/recipes" },
+  { href: "/recipes", label: "Recipes", tabLabel: "Recipes", icon: "recipes", match: "/recipes" },
   { href: "/shopping-list", label: "Shopping list", tabLabel: "List", icon: "list", match: "/shopping-list" },
   { href: "/budget", label: "Budget", icon: "budget", match: "/budget" },
   { href: "/tracker", label: "Meal tracker", icon: "tracker", match: "/tracker" },

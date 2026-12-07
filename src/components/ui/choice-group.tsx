@@ -55,7 +55,7 @@ export function ChoiceGroup({
               key={option.value}
               htmlFor={id}
               className={cn(
-                "flex min-h-11 cursor-pointer items-center gap-3 rounded-sm border bg-white px-4 py-2",
+                "group flex min-h-11 cursor-pointer items-center gap-3 rounded-sm border bg-white px-4 py-2",
                 "transition-colors duration-150 hover:border-forest-700 hover:bg-cream-100",
                 "has-[:checked]:border-2 has-[:checked]:border-forest-700 has-[:checked]:bg-sage-100",
                 "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60",
@@ -75,7 +75,8 @@ export function ChoiceGroup({
               <span className="flex flex-col">
                 <span>{option.label}</span>
                 {option.description ? (
-                  <span className="text-small text-muted">{option.description}</span>
+                  // muted is too light on the checked row's sage-100 (Design.md §3): forest-700 there.
+                  <span className="text-small text-muted group-has-[:checked]:text-forest-700">{option.description}</span>
                 ) : null}
               </span>
             </label>

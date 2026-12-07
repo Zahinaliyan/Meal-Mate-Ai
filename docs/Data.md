@@ -51,9 +51,16 @@ Implemented rules that apply to all 8 core tables:
 | estimated_cost_per_serving | numeric(10,2) | Optional |
 | source_type | text | user_created, ai_generated, imported |
 | source_url | text | Optional, only allowed when source_type = imported |
+| meal_type | text | Optional: breakfast, lunch, dinner, snack (used to filter recipes) |
 | visibility | text | private, unlisted, public. Default private. **Single source of truth for recipe access.** Public rows (and their ingredients) are readable by everyone; unlisted is owner-only until share tokens (Phase 2) |
 | is_ai_generated | boolean | Generated: `source_type = 'ai_generated'` (read-only) |
 | nutrition | jsonb | Optional estimate |
+
+Saving: the app saves a recipe and its ingredients through `save_recipe(p_recipe_id, p_recipe, p_ingredients)`,
+one transaction, `SECURITY INVOKER` (RLS applies). A null id creates; otherwise only the caller's own recipe is
+updated (anything else raises P0002 "recipe not found"). The owner is always `auth.uid()`. It needs 1–50
+ingredients and replaces them all. Ingredient order is kept through `created_at` (the function spaces rows a
+microsecond apart); a `position` column is an open question.
 
 ## recipe_ingredients
 | Column | Type | Notes |
@@ -82,14 +89,18 @@ Implemented rules that apply to all 8 core tables:
 | preferences_snapshot | jsonb | Diet, allergies, cuisines at generation time |
 | estimated_total_cost | numeric(10,2) | Optional |
 
+One active plan per day: exclusion constraint `meal_plans_no_overlapping_active` stops a user's **active** plans
+from sharing any day (draft and completed plans may overlap; other users never conflict). A plan's dates cannot
+change so that one of its meals falls outside them (trigger `check_meal_plan_dates_keep_meals`).
+
 ## planned_meals
 | Column | Type | Notes |
 |---|---|---|
 | id | uuid | Primary key |
 | meal_plan_id | uuid | References `meal_plans.id` |
-| recipe_id | uuid | References `recipes.id`, nullable for manual meal; set null if the recipe is deleted. Must be a recipe the user can read (own or public) |
+| recipe_id | uuid | References `recipes.id`, nullable for manual meal; set null if the recipe is deleted. Must be a recipe the user can read (own or public). The app is stricter: it only plans the user's own recipes |
 | title | text | Manual meal name; filled from the recipe title when a recipe is set, and kept as a placeholder if the recipe is deleted. A row needs recipe_id or title |
-| date | date | Required |
+| date | date | Required; must be within the plan, both ends included (trigger `check_planned_meal_date`) |
 | meal_type | text | breakfast, lunch, dinner, snack |
 | servings | int | Required |
 | status | text | planned, cooked, eaten, skipped |
@@ -166,7 +177,10 @@ always comes from `recipes.visibility`.
 | parent_comment_id | uuid | Optional |
 | is_hidden | boolean | Default false |
 
-## AI generation requests (Phase 2)
+## ai_generation_requests (not created yet)
+The AI request log. Created with the AI work, in its own migration with RLS.
+Stores operational metadata only (see Data-retention rules), never full prompts.
+
 | Column | Type | Notes |
 |---|---|---|
 | id | uuid | Primary key |
@@ -201,4 +215,4 @@ always comes from `recipes.visibility`.
 - Users can export or delete their account data.
 - Deleting an account removes or anonymizes personal plans, logs, pantry items, and private recipes.
 - Public recipes may be retained only with explicit user consent and a documented deletion process.
-- AI request logs retain operational metadata, not full sensitive user prompts, unless necessary and consented to.
+- AI request logs (`ai_generation_requests`) retain operational metadata, not full sensitive user prompts, unless necessary and consented to.
