@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 const PROTECTED_ROUTES = [
   "/dashboard",
   "/planner",
+  "/planner/new",
+  "/recipes",
   "/recipes/new",
   "/shopping-list",
   "/budget",

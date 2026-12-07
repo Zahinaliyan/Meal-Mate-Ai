@@ -455,8 +455,8 @@ Browser
 Use middleware or server-side checks to protect:
 
 - `/dashboard`
-- `/planner`
-- `/recipes/new`
+- `/planner` (and `/planner/new`, `/planner/[planId]`)
+- `/recipes` (and `/recipes/new`, `/recipes/[id]`, `/recipes/[id]/edit`): only the user's own recipes
 - `/shopping-list`
 - `/budget`
 - `/tracker`
@@ -466,9 +466,8 @@ Use middleware or server-side checks to protect:
 Public routes:
 
 - `/`
-- `/recipes` public discovery pages
 - `/r/[shareToken]` unlisted recipe links (Phase 2)
-- Public recipe detail pages
+- Public recipe discovery and detail pages (Phase 2, under a path other than `/recipes`)
 
 ## 9. Database architecture
 

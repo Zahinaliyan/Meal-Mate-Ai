@@ -10,10 +10,15 @@ describe("isProtectedPath", () => {
     expect(isProtectedPath(`${prefix}/anything`)).toBe(true);
   });
 
-  it.each(["/", "/sign-in", "/sign-up", "/forgot-password", "/auth/confirm", "/recipes", "/dashboards", "/settingsx"])(
+  it.each(["/", "/sign-in", "/sign-up", "/forgot-password", "/auth/confirm", "/recipesx", "/r/abc", "/dashboards", "/settingsx"])(
     "does not protect %s",
     (path) => expect(isProtectedPath(path)).toBe(false),
   );
+
+  it("protects every recipe page, including /recipes and a recipe's own page (decision Q4)", () => {
+    expect(isProtectedPath("/recipes")).toBe(true);
+    expect(isProtectedPath("/recipes/3f0c6a8e-0000-4000-8000-000000000000/edit")).toBe(true);
+  });
 
   it("knows the signed-out-only pages", () => {
     expect(isSignedOutOnlyPath("/sign-in")).toBe(true);

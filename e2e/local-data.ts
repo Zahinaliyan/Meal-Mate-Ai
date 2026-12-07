@@ -84,3 +84,22 @@ export async function setPlanBudget(client: SupabaseClient<Database>, planId: st
   const { error } = await client.from("meal_plans").update({ weekly_budget: weeklyBudget }).eq("id", planId);
   if (error) throw new Error(`could not update budget: ${error.message}`);
 }
+
+/** Saves a recipe for the signed-in test user through save_recipe (same path as the app). */
+export async function createRecipe(
+  client: SupabaseClient<Database>,
+  input: { title: string; servings?: number; visibility?: "private" | "unlisted" | "public" },
+) {
+  const { data, error } = await client.rpc("save_recipe", {
+    p_recipe_id: null as unknown as string,
+    p_recipe: {
+      title: input.title,
+      servings: input.servings ?? 2,
+      instructions: ["Cook it."],
+      visibility: input.visibility ?? "private",
+    },
+    p_ingredients: [{ name: "Water", quantity: 1, unit: "l" }],
+  });
+  if (error || typeof data !== "string") throw new Error(`could not create recipe: ${error?.message}`);
+  return data;
+}

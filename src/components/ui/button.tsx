@@ -1,6 +1,6 @@
 import { LoaderCircle } from "lucide-react";
 import Link from "next/link";
-import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from "react";
+import type { ButtonHTMLAttributes, ComponentProps, ReactNode, Ref } from "react";
 
 import { cn } from "@/lib/utils/cn";
 
@@ -49,6 +49,7 @@ type ButtonProps = {
   loading?: boolean;
   loadingLabel?: string;
   icon?: ReactNode;
+  ref?: Ref<HTMLButtonElement>;
 } & ButtonHTMLAttributes<HTMLButtonElement>;
 
 export function Button({

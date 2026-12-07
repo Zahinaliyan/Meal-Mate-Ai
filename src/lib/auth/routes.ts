@@ -7,7 +7,7 @@
 export const PROTECTED_PREFIXES = [
   "/dashboard",
   "/planner",
-  "/recipes/new",
+  "/recipes",
   "/shopping-list",
   "/budget",
   "/tracker",

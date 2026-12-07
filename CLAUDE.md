@@ -105,13 +105,14 @@ Help a user plan, shop for, cook, and track meals within a weekly grocery budget
 ## Auth (Supabase email/password)
 - Session refresh: `src/proxy.ts` → `src/lib/supabase/proxy.ts` (`getClaims`). It also redirects signed-out users from protected routes to `/sign-in?next=…`. First line of defense only.
 - Authorization: `getUser()` via `src/server/auth/session.ts` / `guards.ts` in every page, layout and server action with personal data. Never take a user id from the client.
-- Route map (`src/lib/auth/routes.ts`): public `/`, `/sign-in`, `/sign-up`, `/forgot-password`, `/verify-email`, `/reset-password`, `/auth/confirm`. Protected: `/dashboard`, `/planner`, `/recipes/new`, `/shopping-list`, `/budget`, `/tracker`, `/assistant`, `/settings` (+ `/settings/delete-account`), `/onboarding/[step]`.
+- Route map (`src/lib/auth/routes.ts`): public `/`, `/sign-in`, `/sign-up`, `/forgot-password`, `/verify-email`, `/reset-password`, `/auth/confirm`. Protected: `/dashboard`, `/planner` (+ `/new`, `/[planId]`), `/recipes` (+ `/new`, `/[id]`, `/[id]/edit`), `/shopping-list`, `/budget`, `/tracker`, `/assistant`, `/settings` (+ `/settings/delete-account`), `/onboarding/[step]`.
 - Flow: sign up → email link → `/auth/confirm` (`verifyOtp`) → `/onboarding/household` … `/onboarding/done` → `/dashboard`. `(app)/(main)` pages require `onboarding_completed_at`.
 - Email templates: `supabase/templates/*.html` (token-hash links). The hosted project needs the same templates and settings.
 - Redirects after sign-in go through `safeRedirectPath` (in-app protected paths only). Auth errors never reveal whether an email exists.
 - `/reset-password` works only for a session from an email link in the last 15 minutes (`amr` method `otp`).
 - Account deletion: `src/server/actions/account.ts` → `account-service.ts` (admin client; the only use of the service-role key).
-- Forms: shared Zod schemas in `src/lib/validation/` run in the browser and again in the server action; actions return `ActionResult`, never throw.
+- Forms: shared Zod schemas in `src/lib/validation/` run in the browser and again in the server action; actions return `ActionResult`, never throw. Larger forms use `useActionForm` (`src/components/forms/use-action-form.ts`): validates, then calls the action in a transition so typed values survive a server error.
+- Server actions start with `requireActionUser()` (`src/server/auth/action-user.ts`) and check every bound id with `idSchema`.
 
 ## CI
 - `.github/workflows/ci.yml` runs on every pull request and on pushes to `main`: job `checks` (typecheck, lint, unit tests) and job `database` (local Supabase stack, `db:lint`, `db:test`, generated types up to date, integration tests, Playwright E2E).
@@ -127,15 +128,26 @@ Help a user plan, shop for, cook, and track meals within a weekly grocery budget
 - "Today": the browser's zone comes from the `mm_tz` cookie (`TimeZoneSync`), validated by `safeTimeZone`, UTC fallback.
 - Every new screen: `loading.tsx` / empty / `error.tsx` states and an axe check in `e2e/a11y.spec.ts`. E2E test data goes through `e2e/local-data.ts` (signed in as the test user, under RLS).
 
-## Friday
-- Recipes: replace the `/recipes/new` placeholder (Coming soon); Zod rule: a recipe needs at least one ingredient. Recipes use `recipes.visibility` only (sharing is Phase 2).
-- Then planner: a planned meal's date must be within its plan; `shopping_list_items.source_recipe_ids` may only contain recipes the user can read.
-- Week 6 (unchanged): rate limiting for auth actions, re-authentication before account deletion, make `next start` exit when env vars are missing.
+## Recipes and planner (Friday)
+- Recipes: `src/server/actions/recipes.ts` → `recipe-service.ts` → `data/recipes.ts`. Saves go through the `save_recipe` RPC (one transaction, security invoker, owner = `auth.uid()`). Every recipe page shows only the user's own recipes; anything else is `notFound()` (public discovery is Phase 2).
+- Recipe rules (`src/lib/validation/recipe.ts`): ≥1 ingredient, ≥1 step (one per line), servings 1–100. Field errors are keyed by path (`ingredients.1.name`). "Unlisted" = owner-only until share links.
+- Planner: `actions/meal-plans.ts` → `planner-service.ts` → `data/meal-plans.ts`. Load the plan with `loadOwnPlan` before touching its meals; the plan's dates come from the database, never the form.
+- Planner rules: plans are 1–7 days; a meal's date is within its plan (`src/lib/planner/dates.ts`, the action and a DB trigger); only the user's own recipes can be planned (the DB alone would also allow public ones); one active plan per day (exclusion constraint, error 23P01 → message with a link to the existing plan).
+- Move and remove meals with buttons and a dialog (no drag and drop). Dates are `YYYY-MM-DD` strings, formatted in UTC.
+- A not-found page under a `loading.tsx` streams with HTTP 200: assert page content, not the status.
+
+## Monday
+- Shopping list from a plan: `shopping_list_items.source_recipe_ids` may only contain recipes the user can read.
+- Budget against plan prices; the tracker; replace their "Coming soon" pages.
+- Week 6 (unchanged): rate limiting for auth actions, re-authentication before account deletion, make `next start` exit when env vars are missing (the URL check in `src/lib/env.ts` is in place).
 
 ## Decided (Thursday)
 - Community and recipe sharing are Phase 2 (PRD now matches Design.md §15).
 - Budget formula above (Architecture §10.2 rewritten).
 - `recipes.visibility` is the single source of truth; `recipe_shares` is Phase 2 (Data.md).
 
+## Decided (Friday)
+- AI request log table: `ai_generation_requests` (created with the AI work). Planner uses own recipes only; `/recipes/[id]` is owner-only.
+
 ## Open questions
-- Name the AI request log table (Data.md) before the AI work.
+- Ingredient order relies on `created_at`; add a `position` column before reordering ingredients in the UI?
