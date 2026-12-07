@@ -23,7 +23,19 @@ Help a user plan, shop for, cook, and track meals within a weekly grocery budget
 - Unit tests: `npm run test` (Vitest)
 - One test file: `npm run test -- tests/path/to/file.test.ts`
 - E2E tests: `npm run test:e2e` (Playwright; builds and starts the app itself). Add `-- --trace off` locally for speed.
-- Database migrations: `supabase migration new <name>`, then edit SQL in `supabase/migrations`
+
+## Database (Supabase, local only; needs Docker running)
+- Start / stop local stack: `npm run db:start` / `npm run db:stop` (Studio: http://127.0.0.1:54323)
+- New migration: `npx supabase migration new <name>`, then edit SQL in `supabase/migrations`
+- Apply all migrations + seed from scratch: `npm run db:reset` (local only; never against a remote project)
+- RLS / schema tests (pgTAP): `npm run db:test` (files in `supabase/tests/database/*.test.sql`)
+- Schema lint: `npm run db:lint`
+- Regenerate types after any schema change: `npm run db:types` (writes `src/types/database.ts`; commit it — CI fails if stale)
+- Remote project: never `supabase link` / `supabase db push` without the user's explicit approval.
+- Migration rules: additive; UUID PKs; `created_at`/`updated_at` + `set_updated_at()` trigger; explicit FKs with ON DELETE; CHECK constraints for enums and ranges; index every FK; `enable row level security` in the same migration that creates the table.
+- Policy rules: `to authenticated` (or `anon` only for public reads), `(select auth.uid())`, separate select/insert/update/delete policies, never `true` for writes, child tables check ownership through the parent row, revoke writes and TRUNCATE from `anon`.
+- Every new table needs RLS tests: owner CRUD, other user denied, anon denied, cannot insert for another owner, cannot attach to another user's parent, invalid values rejected. `99_security_guards.test.sql` lists the allowed tables.
+- Seeds in `supabase/seed/` are LOCAL ONLY: fictional users on `.test` emails with no passwords.
 
 ## Environment
 - Copy `.env.example` to `.env.local` and fill in values. `.env*` is git-ignored except `.env.example`.
@@ -39,7 +51,8 @@ Help a user plan, shop for, cook, and track meals within a weekly grocery budget
 - `src/lib/ai` — Claude prompts, schemas, and API wrappers
 - `src/server` — `actions/` (server actions), `services/` (domain logic), `data/` (Supabase queries)
 - `src/types` — shared types
-- `supabase/migrations`, `supabase/seed` — SQL migrations and seed data
+- `supabase/migrations`, `supabase/seed`, `supabase/tests/database` — SQL migrations, local seed data, pgTAP tests; `supabase/config.jsonc` is the local stack config
+- `src/types/database.ts` — generated Supabase types (do not edit by hand)
 - `tests` — Vitest unit and integration tests (`*.test.ts`)
 - `e2e` — Playwright tests (`*.spec.ts`)
 - `docs` — PRD, Data, Architecture, Security, Skills, Design, UxBrief; `docs/prototype` holds the wireframe HTML
@@ -67,7 +80,7 @@ Help a user plan, shop for, cook, and track meals within a weekly grocery budget
 - Prefer small, testable functions.
 - Use optimistic UI only where failure can be recovered safely.
 - Accessibility: keyboard navigation, visible focus, semantic HTML, alt text for images.
-- Next.js 16: `cacheComponents` is on; request-time APIs (`cookies()`, `headers()`) are async. Route middleware lives in `src/proxy.ts` (renamed from `middleware.ts`).
+- Next.js 16: `cacheComponents` and `partialPrefetching` are off (per-user, cookie-based pages; revisit for public recipe pages); request-time APIs (`cookies()`, `headers()`) are async. Route middleware lives in `src/proxy.ts` (renamed from `middleware.ts`).
 - Tailwind CSS v4: configure tokens with `@theme` in `src/app/globals.css` (no `tailwind.config.ts`).
 - Supabase: create a new server client per request. Import `src/lib/supabase/admin.ts` only from trusted server code; it imports `server-only` so a client import fails the build.
 - Never call Supabase from client components for private data; go through server actions → services → data.
@@ -86,13 +99,14 @@ Help a user plan, shop for, cook, and track meals within a weekly grocery budget
 - UI must follow docs/Design.md: use only its color, type, spacing and component tokens, and meet its accessibility rules.
 
 ## CI
-- `.github/workflows/ci.yml` runs typecheck, lint, and unit tests on every pull request and on pushes to `main`.
+- `.github/workflows/ci.yml` runs on every pull request and on pushes to `main`: job `checks` (typecheck, lint, unit tests) and job `database` (start local Postgres, apply migrations + seed, `db:lint`, `db:test`, generated types up to date).
 - Not yet in CI (planned per docs/Architecture.md §14.2): E2E, dependency audit, secret scan.
 
 ## Wednesday (follow-ups from Monday review)
 - Narrow the try/catch in `src/lib/supabase/server.ts` `setAll` so it only ignores the read-only-cookies error from Server Components; rethrow everything else.
 - Fail loudly on missing Supabase env vars (at startup/build, not only when a client is first created).
 - Pin the `@supabase/ssr` version (it is 0.x; currently `^0.12.7`).
+- Zod validation for rules the database does not enforce: a recipe needs at least one ingredient; a planned meal's date must be within its plan; `shopping_list_items.source_recipe_ids` may only contain recipes the user can read.
 
 ## Open questions (resolve before the related work)
 - Community scope: PRD §6.7 puts sharing/community in MVP; Design.md §15 says community UI is out of MVP.

@@ -3,15 +3,28 @@
 All IDs are UUIDs. All tables use `created_at timestamptz default now()` and
 `updated_at timestamptz default now()`.
 
+**Source of truth:** the SQL in `supabase/migrations/` (with CHECK constraints,
+foreign keys and RLS policies). This file is the readable summary. The 8 core
+tables below are implemented; tables marked **Phase 2** are not yet built.
+
+Implemented rules that apply to all 8 core tables:
+- RLS is enabled in the same migration that creates the table. Owners can
+  read and write only their own rows; child tables (`recipe_ingredients`,
+  `planned_meals`, `shopping_list_items`) check ownership through the parent row.
+- `updated_at` is maintained by the `set_updated_at()` trigger.
+- Every foreign key column is indexed.
+- Text limits: titles and names 1–200 characters; descriptions and notes ≤ 2000.
+- Aisle values: produce, meat, dairy, pantry, frozen, bakery, household, other.
+
 ## users_profiles
 | Column | Type | Notes |
 |---|---|---|
-| id | uuid | Matches Supabase `auth.users.id` |
+| id | uuid | Matches Supabase `auth.users.id`; on delete cascade. Created by the `on_auth_user_created` trigger |
 | display_name | text | Public profile name |
-| household_size | int | Default 1 |
+| household_size | int | Default 1; must be > 0 |
 | cooking_skill | text | beginner, intermediate, advanced |
-| weekly_budget | numeric(10,2) | Optional |
-| currency | text | Default USD |
+| weekly_budget | numeric(10,2) | Optional; must be >= 0 |
+| currency | text | Default USD; 3-letter uppercase code |
 | dietary_preferences | text[] | e.g. vegetarian, vegan |
 | allergies | text[] | e.g. peanuts, shellfish |
 | cuisines | text[] | e.g. Italian, Thai |
@@ -26,7 +39,7 @@ All IDs are UUIDs. All tables use `created_at timestamptz default now()` and
 | title | text | Required |
 | description | text | Optional |
 | image_url | text | Optional |
-| servings | int | Default 2 |
+| servings | int | Default 2; must be > 0 |
 | prep_minutes | int | Optional |
 | cook_minutes | int | Optional |
 | instructions | jsonb | Ordered array of steps |
@@ -35,12 +48,10 @@ All IDs are UUIDs. All tables use `created_at timestamptz default now()` and
 | estimated_cost | numeric(10,2) | Optional |
 | estimated_cost_per_serving | numeric(10,2) | Optional |
 | source_type | text | user_created, ai_generated, imported |
-| source_url | text | Optional, only for authorized imports |
-| visibility | text | private, unlisted, public |
-| is_ai_generated | boolean | Default false |
+| source_url | text | Optional, only allowed when source_type = imported |
+| visibility | text | private, unlisted, public. Default private. Public rows (and their ingredients) are readable by everyone; unlisted is owner-only until share tokens (Phase 2) |
+| is_ai_generated | boolean | Generated: `source_type = 'ai_generated'` (read-only) |
 | nutrition | jsonb | Optional estimate |
-| rating | numeric(2,1) | Optional |
-| rating_count | int | Default 0 |
 
 ## recipe_ingredients
 | Column | Type | Notes |
@@ -62,7 +73,7 @@ All IDs are UUIDs. All tables use `created_at timestamptz default now()` and
 | owner_id | uuid | References `users_profiles.id` |
 | title | text | Optional |
 | start_date | date | Required |
-| end_date | date | Required |
+| end_date | date | Required; >= start_date and at most 6 days after it (plans cover 1–7 days) |
 | household_size | int | Default from profile |
 | weekly_budget | numeric(10,2) | Optional |
 | status | text | draft, active, completed |
@@ -74,7 +85,8 @@ All IDs are UUIDs. All tables use `created_at timestamptz default now()` and
 |---|---|---|
 | id | uuid | Primary key |
 | meal_plan_id | uuid | References `meal_plans.id` |
-| recipe_id | uuid | References `recipes.id`, nullable for manual meal |
+| recipe_id | uuid | References `recipes.id`, nullable for manual meal; set null if the recipe is deleted. Must be a recipe the user can read (own or public) |
+| title | text | Manual meal name; filled from the recipe title when a recipe is set, and kept as a placeholder if the recipe is deleted. A row needs recipe_id or title |
 | date | date | Required |
 | meal_type | text | breakfast, lunch, dinner, snack |
 | servings | int | Required |
@@ -94,15 +106,16 @@ All IDs are UUIDs. All tables use `created_at timestamptz default now()` and
 | is_purchased | boolean | Default false |
 | is_pantry_item | boolean | Default false |
 | estimated_price | numeric(10,2) | Optional |
-| source_recipe_ids | uuid[] | Traceability |
+| source_recipe_ids | uuid[] | Traceability; no foreign key possible, so the app must only store recipes the user can read |
 
 ## meal_logs
 | Column | Type | Notes |
 |---|---|---|
 | id | uuid | Primary key |
 | user_id | uuid | References `users_profiles.id` |
-| recipe_id | uuid | Optional |
-| planned_meal_id | uuid | Optional |
+| recipe_id | uuid | Optional; must be a recipe the user can read; set null if the recipe is deleted |
+| planned_meal_id | uuid | Optional; must be in one of the user's own plans; set null if deleted |
+| title | text | Quick manual entry name; filled from the recipe title when a recipe is set. A row needs recipe_id or title |
 | log_date | date | Required |
 | meal_type | text | Required |
 | portion | numeric(5,2) | Default 1 |
@@ -122,7 +135,7 @@ All IDs are UUIDs. All tables use `created_at timestamptz default now()` and
 | location | text | pantry, fridge, freezer |
 | is_available | boolean | Default true |
 
-## recipe_shares
+## recipe_shares (Phase 2)
 | Column | Type | Notes |
 |---|---|---|
 | id | uuid | Primary key |
@@ -133,13 +146,13 @@ All IDs are UUIDs. All tables use `created_at timestamptz default now()` and
 | allow_comments | boolean | Default true |
 | like_count | int | Default 0 |
 
-## recipe_likes
+## recipe_likes (Phase 2)
 | Column | Type | Notes |
 |---|---|---|
 | user_id | uuid | Composite key with recipe_id |
 | recipe_id | uuid | Composite key with user_id |
 
-## recipe_comments
+## recipe_comments (Phase 2)
 | Column | Type | Notes |
 |---|---|---|
 | id | uuid | Primary key |
@@ -149,7 +162,7 @@ All IDs are UUIDs. All tables use `created_at timestamptz default now()` and
 | parent_comment_id | uuid | Optional |
 | is_hidden | boolean | Default false |
 
-## AI generation requests
+## AI generation requests (Phase 2)
 | Column | Type | Notes |
 |---|---|---|
 | id | uuid | Primary key |
@@ -165,13 +178,20 @@ All IDs are UUIDs. All tables use `created_at timestamptz default now()` and
 | error_code | text | Optional |
 
 ## Indexes
-- `recipes(owner_id)`, `recipes(visibility)`, `recipes(title)`, `recipes(tags)`
+- `recipes(owner_id)`, `recipes(visibility)`, `recipes(title)`, `recipes(tags)` (GIN)
 - `meal_plans(owner_id, start_date)`
 - `planned_meals(meal_plan_id, date, meal_type)`
 - `shopping_list_items(meal_plan_id, aisle)`
 - `meal_logs(user_id, log_date)`
 - `pantry_items(user_id, is_available)`
 - `recipe_shares(recipe_id)`
+
+- Plus an index on every foreign key column (for example `recipe_ingredients(recipe_id)`,
+  `planned_meals(recipe_id)`, `meal_logs(recipe_id)`, `meal_logs(planned_meal_id)`)
+
+## Deferred
+- `recipes.rating` and `rating_count` were removed until a ratings table exists
+  (an owner could otherwise set their own rating). Favorites need a table too.
 
 ## Data-retention rules
 - Users can export or delete their account data.
