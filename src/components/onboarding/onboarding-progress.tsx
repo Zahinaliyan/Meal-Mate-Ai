@@ -1,4 +1,7 @@
+import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
+
+import { Progress } from "@/components/ui/progress";
 
 /** "Step n of total" in text and as a progress bar, plus the Back link. */
 export function OnboardingProgress({
@@ -15,17 +18,16 @@ export function OnboardingProgress({
     <div className="flex flex-col gap-2">
       {backHref ? (
         <p>
-          <Link href={backHref}>
-            <span aria-hidden="true">← </span>Back
+          <Link href={backHref} className="inline-flex min-h-11 items-center gap-1 font-semibold">
+            <ChevronLeft aria-hidden="true" className="size-5" strokeWidth={1.5} />
+            Back
           </Link>
         </p>
       ) : null}
-      <p id="onboarding-progress-label">{label}</p>
-      <progress
-        aria-labelledby="onboarding-progress-label"
-        value={Math.min(current, total)}
-        max={total}
-      />
+      <p id="onboarding-progress-label" className="text-small font-semibold text-muted">
+        {label}
+      </p>
+      <Progress value={Math.min(current, total)} max={total} labelledBy="onboarding-progress-label" valueText={label} />
     </div>
   );
 }

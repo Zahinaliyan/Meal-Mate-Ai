@@ -51,7 +51,7 @@ Implemented rules that apply to all 8 core tables:
 | estimated_cost_per_serving | numeric(10,2) | Optional |
 | source_type | text | user_created, ai_generated, imported |
 | source_url | text | Optional, only allowed when source_type = imported |
-| visibility | text | private, unlisted, public. Default private. Public rows (and their ingredients) are readable by everyone; unlisted is owner-only until share tokens (Phase 2) |
+| visibility | text | private, unlisted, public. Default private. **Single source of truth for recipe access.** Public rows (and their ingredients) are readable by everyone; unlisted is owner-only until share tokens (Phase 2) |
 | is_ai_generated | boolean | Generated: `source_type = 'ai_generated'` (read-only) |
 | nutrition | jsonb | Optional estimate |
 
@@ -138,12 +138,14 @@ Implemented rules that apply to all 8 core tables:
 | is_available | boolean | Default true |
 
 ## recipe_shares (Phase 2)
+Not created yet. Holds share links only: it never stores its own visibility, which
+always comes from `recipes.visibility`.
+
 | Column | Type | Notes |
 |---|---|---|
 | id | uuid | Primary key |
 | recipe_id | uuid | References `recipes.id` |
 | owner_id | uuid | References `users_profiles.id` |
-| visibility | text | private, unlisted, public |
 | share_token | text | For unlisted links |
 | allow_comments | boolean | Default true |
 | like_count | int | Default 0 |
@@ -186,7 +188,7 @@ Implemented rules that apply to all 8 core tables:
 - `shopping_list_items(meal_plan_id, aisle)`
 - `meal_logs(user_id, log_date)`
 - `pantry_items(user_id, is_available)`
-- `recipe_shares(recipe_id)`
+- `recipe_shares(recipe_id)` (Phase 2)
 
 - Plus an index on every foreign key column (for example `recipe_ingredients(recipe_id)`,
   `planned_meals(recipe_id)`, `meal_logs(recipe_id)`, `meal_logs(planned_meal_id)`)

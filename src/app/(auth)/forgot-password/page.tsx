@@ -14,7 +14,7 @@ export default async function ForgotPasswordPage({
   const { error } = await searchParams;
   return (
     <>
-      <h1 className="text-2xl font-bold">Reset your password</h1>
+      <h1 className="text-h1">Reset your password</h1>
       {error === "link" ? <FormError message={AUTH_LINK_INVALID} /> : null}
       <p>Enter the email you signed up with. We will send you a link to choose a new password.</p>
       <EmailOnlyForm action="forgotPassword" submitLabel="Send reset link" />

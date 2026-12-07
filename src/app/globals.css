@@ -1,3 +1,143 @@
 @import "tailwindcss";
 
-/* Design tokens from docs/Design.md are added here (via @theme) on Thursday. */
+/*
+ * Design tokens — docs/Design.md is the source of truth.
+ *
+ * Tailwind's default palette, font sizes, radii and shadows are cleared
+ * (`--*-*: initial`), so only these tokens exist as utilities: a component
+ * cannot use `bg-red-500` or `text-[13px]` by accident. Spacing keeps
+ * Tailwind's 4px base; use only the Design.md steps: 1, 2, 3, 4, 6, 8, 12, 16
+ * (= 4, 8, 12, 16, 24, 32, 48, 64px).
+ */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-cream-50: #fbf7f0;
+  --color-cream-100: #f5eee1;
+  --color-sage-100: #dce5d8;
+  --color-sage-200: #c5d3bf;
+  --color-sage-400: #8fa88a;
+  --color-sage-600: #5e7d5a;
+  --color-forest-700: #3f5b3e;
+  --color-forest-900: #24352a;
+  --color-terracotta-500: #e27a47;
+  --color-terracotta-600: #b8531f;
+  --color-success: #3f7d4e;
+  --color-warning: #c98a1b;
+  --color-danger: #b3382c;
+  --color-muted: #5c6b5f;
+  /* Text-safe status shades (Thursday, D1): `warning` fails as text on cream. */
+  --color-success-text: #2f6b3d;
+  --color-warning-text: #7a5210;
+
+  --text-*: initial;
+  --text-display: 2.5rem;
+  --text-display--line-height: 2.75rem;
+  --text-display-lg: 3.5rem;
+  --text-display-lg--line-height: 3.75rem;
+  --text-h1: 2rem;
+  --text-h1--line-height: 2.375rem;
+  --text-h2: 1.5rem;
+  --text-h2--line-height: 1.875rem;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.625rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.25rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+
+  --radius-*: initial;
+  --radius-sm: 12px;
+  --radius-card: 24px;
+  --radius-section: 40px;
+  --radius-pill: 999px;
+
+  --shadow-*: initial;
+  --shadow-soft: 0 8px 24px rgba(36, 53, 42, 0.1);
+  --shadow-lift: 0 12px 32px rgba(36, 53, 42, 0.14);
+
+  --container-content: 1120px;
+  --container-prose: 70ch;
+
+  --ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+/* Fonts come from next/font (src/app/layout.tsx) as CSS variables. */
+@theme inline {
+  --font-display: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-cream-50);
+    color: var(--color-forest-900);
+    font-family: var(--font-body);
+    font-size: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+
+  /* Design.md §12: visible 2px focus ring on every interactive element. */
+  :focus-visible {
+    outline: 2px solid var(--color-forest-700);
+    outline-offset: 2px;
+  }
+
+  a {
+    color: var(--color-forest-700);
+    text-decoration-line: underline;
+    text-underline-offset: 3px;
+  }
+
+  a:hover {
+    color: var(--color-forest-900);
+  }
+
+  /* Design.md §11: respect reduced motion everywhere. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Skeleton shimmer (Design.md §6). Used as `motion-safe:skeleton-shimmer`. */
+@utility skeleton-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-cream-100) 25%,
+    var(--color-sage-100) 50%,
+    var(--color-cream-100) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s linear infinite;
+}

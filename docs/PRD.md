@@ -25,7 +25,7 @@ The MVP focuses on the essential loop:
 3. Review recipes and shopping list  
 4. Track meals and spending  
 5. Ask AI for cooking help  
-6. Save and share recipes  
+6. Save recipes (sharing and community are Phase 2)  
 
 ## 2. Goals
 
@@ -34,7 +34,7 @@ The MVP focuses on the essential loop:
 - Help users create a grocery list that fits a weekly budget.
 - Reduce food waste by incorporating pantry items and leftovers.
 - Make cooking approachable for beginners through clear recipes and AI assistance.
-- Build a recipe community where users can save, rate, and share meals.
+- Build a recipe community where users can save, rate, and share meals (Phase 2).
 
 ### Business goals
 - Achieve strong activation: users create their first meal plan quickly.
@@ -126,7 +126,7 @@ Alex is learning to cook and often feels intimidated by recipes.
 3. User attaches a recipe or creates a quick manual entry.
 4. User views weekly meal history and estimated nutrition.
 
-### Journey 5: Share a recipe
+### Journey 5: Share a recipe (Phase 2)
 1. User creates or saves a recipe.
 2. User chooses public, unlisted, or private visibility.
 3. User copies a share link or shares the recipe to their profile.
@@ -268,7 +268,9 @@ Alex is learning to cook and often feels intimidated by recipes.
   - Remaining budget
   - Cost per meal
   - Cost per serving
-  - Budget status: within budget, near budget, over budget
+  - Budget status: on track (under 80% of the budget), near budget (80–100%),
+    over budget (over 100%), plus “no budget set” and “price estimate unavailable”
+    (formula: Architecture §10.2)
 - Users can exclude pantry items from the shopping list.
 - Users can view a cost breakdown by meal.
 
@@ -350,7 +352,12 @@ Alex is learning to cook and often feels intimidated by recipes.
 - Food-safety questions include appropriate cautions.
 - The assistant does not provide medical advice or claim to diagnose conditions.
 
-## 6.7 Recipe sharing and community
+## 6.7 Recipe sharing and community (Phase 2)
+
+> **Not in the MVP.** Design.md §15 keeps recipe-sharing and community UI out of
+> the MVP, so this section is Phase 2. Until then `recipes.visibility` is the only
+> access control (public recipes are readable by everyone; unlisted behaves as
+> private). Share links, likes, comments, reports and public profiles come later.
 
 ### User stories
 - As a user, I want to share a recipe with a link so that friends can cook it.
@@ -434,7 +441,7 @@ Alex is learning to cook and often feels intimidated by recipes.
 10. Meal tracker
 11. AI cooking assistant
 12. Recipe search and discovery
-13. Public recipe page
+13. Public recipe page (Phase 2)
 14. User profile
 15. Settings
 
@@ -456,7 +463,7 @@ The app must store:
 - Shopping-list items
 - Meal logs
 - Pantry items
-- Recipe shares, likes, and comments
+- Recipe shares, likes, and comments (Phase 2)
 - AI request metadata
 
 Personal data must be protected with row-level security. Public recipe data must
@@ -506,9 +513,9 @@ private recipes must never be accessible to other users.
 - Budget planner
 - Meal tracker
 - AI cooking assistant
-- Basic recipe sharing
 
 ### Post-MVP release
+- Recipe sharing and community: share links, likes, comments, reports (Phase 2)
 - Pantry-based suggestions
 - Leftover planning
 - Recipe URL/text import
@@ -524,7 +531,8 @@ private recipes must never be accessible to other users.
 - Should the initial launch support multiple currencies or start with one currency?
 - Should users be able to import recipes from URLs at launch, or should this wait until copyright and permissions are addressed?
 - Should nutrition estimates be optional at launch or required for all recipes?
-- Should public profiles be enabled at launch or introduced with the community phase?
+- ~~Should public profiles be enabled at launch or introduced with the community phase?~~
+  Decided: with the community phase (Phase 2).
 - Should the first premium tier focus on longer meal plans, advanced AI planning, or family sharing?
 
 ## 15. Edge cases and failure modes
@@ -566,7 +574,7 @@ conflicting, or malicious input.
 - Require explicit confirmation for any AI-initiated change.
 - Treat user-provided text as untrusted data.
 
-### 15.5 Sharing and community
+### 15.5 Sharing and community (Phase 2)
 - Regenerating an unlisted link must invalidate the old link.
 - Preserve or clearly communicate changes when a public recipe is edited.
 - Prevent duplicate likes and comments on disabled recipes.

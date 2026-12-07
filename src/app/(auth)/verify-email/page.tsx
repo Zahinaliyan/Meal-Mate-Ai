@@ -9,13 +9,13 @@ export const metadata: Metadata = { title: "Confirm your email · MealMate AI" }
 export default function VerifyEmailPage() {
   return (
     <>
-      <h1 className="text-2xl font-bold">Check your email</h1>
+      <h1 className="text-h1">Check your email</h1>
       <p>
         If the address you entered can be used, we sent a confirmation link to it. Open the link
         to confirm your email, then you can set up MealMate AI. You must confirm your email before
         you can see or save personal data.
       </p>
-      <h2 className="text-xl font-bold">Didn&apos;t get it?</h2>
+      <h2 className="text-h2">Didn&apos;t get it?</h2>
       <p>Check your spam folder, or send the link again.</p>
       <EmailOnlyForm action="resendVerification" submitLabel="Resend confirmation email" />
       <p>

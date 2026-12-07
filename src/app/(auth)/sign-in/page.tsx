@@ -15,7 +15,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Sign in</h1>
+      <h1 className="text-h1">Sign in</h1>
       {error === "link" ? <FormError message={AUTH_LINK_INVALID} /> : null}
       <SignInForm next={safeNext === DEFAULT_AFTER_SIGN_IN ? undefined : safeNext} />
     </>

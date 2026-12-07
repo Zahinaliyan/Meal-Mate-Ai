@@ -32,24 +32,39 @@ Principles:
 | `warning` | `#C98A1B` | Near budget |
 | `danger` | `#B3382C` | Over budget, errors |
 | `muted` | `#5C6B5F` | Secondary text |
+| `success-text` | `#2F6B3D` | Success / on-track **text** (added Thursday: `success` is 4.3:1 on cream-100) |
+| `warning-text` | `#7A5210` | Near-budget **text** (added Thursday: `warning` is 2.6:1 on cream and must not be used for text) |
 
 Note: the hex values are estimated from the reference mood board and may be tuned, but contrast rules below must still pass.
 
 ### Verified contrast ratios
+
+Recalculated with the WCAG 2.2 formula (Thursday). A unit test
+(`tests/design-tokens.test.ts`) re-checks the pairs the components use.
 
 | Pair | Ratio | Rule |
 |---|---|---|
 | forest-900 on cream-50 | 12.2:1 | Body text OK |
 | forest-900 on sage-100 | 10.0:1 | Text on bands OK |
 | forest-700 on sage-100 | 5.9:1 | OK |
-| muted on cream-50 | 5.3:1 | Secondary text OK |
+| forest-700 on cream-50 / cream-100 | 7.1:1 / 6.6:1 | Links OK |
+| muted on cream-50 / cream-100 | 5.3:1 / 4.9:1 | Secondary text OK |
 | white on forest-700 | 7.6:1 | Secondary button OK |
-| forest-900 on terracotta-500 | 4.4:1 | Large/bold text only (button labels 16px+ semibold) |
-| white on terracotta-600 | 4.9:1 | OK for any size |
+| white on terracotta-600 | 4.9:1 | **Primary button** (any size) |
+| forest-900 on terracotta-500 | 4.4:1 | **Do not use for button labels**: below 4.5:1, and 16px semibold is not "large text" in WCAG |
 | white on terracotta-500 | 3.0:1 | **Do not use** |
+| success-text on cream-50 / cream-100 | 6.0:1 / 5.5:1 | On-track text OK |
+| warning-text on cream-50 / cream-100 | 6.5:1 / 6.0:1 | Near-budget text OK |
+| danger on cream-50 / cream-100 | 5.6:1 / 5.2:1 | Over-budget and error text OK |
+| success on cream-100 | 4.3:1 | Icons and fills only, not text |
+| warning on cream-50 | 2.8:1 | Fills and icons with a text label only, never text |
+| sage-600 on cream-50 / cream-100 | 4.3:1 / 4.0:1 | Field and control borders (needs 3:1) |
+| sage-200 on cream-50 | 1.5:1 | Decorative dividers and progress track only; never a field border |
 
 Rules:
-- Primary button: `terracotta-500` background with `forest-900` bold label, or `terracotta-600` with white label.
+- Primary button: `terracotta-600` background with a white label. (`terracotta-500` is decorative only.)
+- Status text uses `success-text`, `warning-text` or `danger`; the base `success` / `warning` colors are for fills and icons.
+- Form fields, checkboxes and radios use a `sage-600` border so they meet 3:1 non-text contrast.
 - Never rely on color alone for budget status; pair with icon and text.
 - Re-check contrast whenever tokens change.
 
@@ -80,8 +95,15 @@ Rules:
 
 ## 5. Tailwind configuration
 
+This project uses **Tailwind CSS v4**: tokens live in `@theme` in
+`src/app/globals.css`, not in a `tailwind.config.ts`. That file resets Tailwind's
+default palette, font sizes, radii and shadows, so only the tokens below exist as
+utilities (`bg-cream-50`, `text-forest-900`, `text-h1`, `rounded-card`,
+`shadow-soft`, `font-display`, …). The block below is the original reference
+mapping, kept for the values.
+
 ```ts
-// tailwind.config.ts (extend)
+// Reference values (implemented in globals.css @theme)
 extend: {
   colors: {
     cream: { 50: '#FBF7F0', 100: '#F5EEE1' },
@@ -109,10 +131,10 @@ extend: {
 
 | Component | Specification |
 |---|---|
-| Button / primary | Pill, 48px min height, terracotta, one per screen section |
+| Button / primary | Pill, 48px min height, terracotta-600 with white label, one per screen section |
 | Button / secondary | Pill, forest-700 background, white label |
 | Button / ghost | Transparent, forest-700 text, sage-200 border |
-| Input | 48px height, cream-100 fill, sage-200 border, 2px forest-700 focus ring |
+| Input | 48px height, cream-100 fill, sage-600 border (3:1), 2px forest-700 focus ring; danger border and message on error |
 | Card | cream-100 or white, radius card, soft shadow, 16-24px padding |
 | SectionBand | sage-100 background, curved top edge (marketing pages only) |
 | RecipeCard | Image (4:3), title, time, cost per serving, "+" add button (44px) |
