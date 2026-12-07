@@ -183,14 +183,14 @@ isOneToOne: false
                   ]
                 },"users_profiles": {
                   Row: {
-                    "allergies": (string)[],"cooking_skill": string | null,"created_at": string,"cuisines": (string)[],"currency": string,"dietary_preferences": (string)[],"display_name": string | null,"equipment": (string)[],"household_size": number,"id": string,"is_public_profile": boolean,"updated_at": string,"weekly_budget": number | null
+                    "allergies": (string)[],"cooking_skill": string | null,"created_at": string,"cuisines": (string)[],"currency": string | null,"dietary_preferences": (string)[],"display_name": string | null,"equipment": (string)[],"household_size": number | null,"id": string,"is_public_profile": boolean,"meal_types": (string)[],"onboarding_completed_at": string | null,"updated_at": string,"weekly_budget": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "allergies"?: (string)[],"cooking_skill"?: string | null,"created_at"?: string,"cuisines"?: (string)[],"currency"?: string,"dietary_preferences"?: (string)[],"display_name"?: string | null,"equipment"?: (string)[],"household_size"?: number,"id": string,"is_public_profile"?: boolean,"updated_at"?: string,"weekly_budget"?: number | null
+                    "allergies"?: (string)[],"cooking_skill"?: string | null,"created_at"?: string,"cuisines"?: (string)[],"currency"?: string | null,"dietary_preferences"?: (string)[],"display_name"?: string | null,"equipment"?: (string)[],"household_size"?: number | null,"id": string,"is_public_profile"?: boolean,"meal_types"?: (string)[],"onboarding_completed_at"?: string | null,"updated_at"?: string,"weekly_budget"?: number | null
                   }
                   Update: {
-                    "allergies"?: (string)[],"cooking_skill"?: string | null,"created_at"?: string,"cuisines"?: (string)[],"currency"?: string,"dietary_preferences"?: (string)[],"display_name"?: string | null,"equipment"?: (string)[],"household_size"?: number,"id"?: string,"is_public_profile"?: boolean,"updated_at"?: string,"weekly_budget"?: number | null
+                    "allergies"?: (string)[],"cooking_skill"?: string | null,"created_at"?: string,"cuisines"?: (string)[],"currency"?: string | null,"dietary_preferences"?: (string)[],"display_name"?: string | null,"equipment"?: (string)[],"household_size"?: number | null,"id"?: string,"is_public_profile"?: boolean,"meal_types"?: (string)[],"onboarding_completed_at"?: string | null,"updated_at"?: string,"weekly_budget"?: number | null
                   }
                   Relationships: [
                     

@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(22);
+select plan(31);
 
 -- Helper: run a statement as the current role and return rows affected.
 create function pg_temp.affected(stmt text) returns integer
@@ -26,9 +26,21 @@ select is(
     where id in ('00000000-0000-4000-a000-00000000000a', '00000000-0000-4000-a000-00000000000b')),
   2, 'signup trigger creates a profile for each new auth user');
 
+-- Changed on Wednesday (migration profile_onboarding, D1): onboarding must start
+-- with nothing preselected, so a new profile no longer gets household_size 1
+-- or currency USD by default.
 select is(
   (select household_size from public.users_profiles where id = '00000000-0000-4000-a000-00000000000a'),
-  1, 'new profile gets default household_size 1');
+  null, 'new profile has no household_size until onboarding');
+select is(
+  (select currency from public.users_profiles where id = '00000000-0000-4000-a000-00000000000a'),
+  null, 'new profile has no currency until onboarding');
+select is(
+  (select meal_types from public.users_profiles where id = '00000000-0000-4000-a000-00000000000a'),
+  '{}'::text[], 'new profile has no meal types selected');
+select is(
+  (select onboarding_completed_at from public.users_profiles where id = '00000000-0000-4000-a000-00000000000a'),
+  null, 'new profile has not completed onboarding');
 
 -- Backdate A's updated_at so the trigger test can see it move.
 update public.users_profiles set updated_at = now() - interval '1 day'
@@ -62,6 +74,20 @@ select throws_ok($$update public.users_profiles set cooking_skill = 'chef'$$,
   '23514', null, 'invalid cooking_skill is rejected');
 select throws_ok($$update public.users_profiles set currency = 'usd'$$,
   '23514', null, 'invalid currency code is rejected');
+select throws_ok($$update public.users_profiles set weekly_budget = 50$$,
+  '23514', null, 'a budget without a currency is rejected');
+select is(pg_temp.affected($$update public.users_profiles set weekly_budget = 50, currency = 'EUR'$$),
+  1, 'a budget with a currency is saved');
+select throws_ok($$update public.users_profiles set currency = null$$,
+  '23514', null, 'currency cannot be cleared while a budget is set');
+select throws_ok($$update public.users_profiles set meal_types = '{breakfast,brunch}'$$,
+  '23514', null, 'unknown meal type is rejected');
+select is(pg_temp.affected($$update public.users_profiles
+  set meal_types = '{breakfast,dinner}', onboarding_completed_at = now()$$),
+  1, 'A can save meal types and finish onboarding');
+select throws_ok($$update public.users_profiles
+  set allergies = array(select 'item' || g from generate_series(1, 31) g)$$,
+  '23514', null, 'more than 30 allergies is rejected');
 
 -- ===== As user B =====
 set local request.jwt.claims to '{"sub":"00000000-0000-4000-a000-00000000000b","role":"authenticated"}';

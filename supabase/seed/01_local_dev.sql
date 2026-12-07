@@ -24,13 +24,15 @@ insert into auth.users (
 
 update public.users_profiles set
   display_name = 'Alice (sample)', household_size = 2, cooking_skill = 'beginner',
-  weekly_budget = 75, dietary_preferences = '{vegetarian}', cuisines = '{Italian,Thai}',
-  equipment = '{oven}'
+  weekly_budget = 75, currency = 'USD', dietary_preferences = '{vegetarian}',
+  cuisines = '{italian,thai}', equipment = '{oven}', meal_types = '{lunch,dinner}',
+  onboarding_completed_at = now()
 where id = '5eed0000-0000-4000-a000-00000000a11c';
 
 update public.users_profiles set
   display_name = 'Bob (sample)', household_size = 4, cooking_skill = 'intermediate',
-  weekly_budget = 120, cuisines = '{Mexican}'
+  weekly_budget = 120, currency = 'USD', cuisines = '{mexican}',
+  meal_types = '{breakfast,dinner}', onboarding_completed_at = now()
 where id = '5eed0000-0000-4000-a000-000000000b0b';
 
 -- Recipes: Alice has one public and one private; Bob has one public.
